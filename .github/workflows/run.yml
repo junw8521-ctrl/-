@@ -1,0 +1,30 @@
+name: Daily Stock Analysis
+
+on:
+  schedule:
+    - cron: '0 10 * * 1-5'   # 每天北京时间18:00运行
+  workflow_dispatch:         # 支持手动运行
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: 安装依赖
+        run: |
+          pip install -r requirements.txt
+
+      - name: 执行分析
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STOCK_LIST: ${{ secrets.STOCK_LIST }}
+        run: |
+          python main.py
